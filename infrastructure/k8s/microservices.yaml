@@ -1,0 +1,377 @@
+# ── 1. IDENTITY SERVICE ──────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: identity-service
+  template:
+    metadata:
+      labels:
+        app: identity-service
+    spec:
+      containers:
+        - name: identity-service
+          image: jobpilot-identity:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ConnectionStrings__IdentityConnection
+            - name: Redis__ConnectionString
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Redis__ConnectionString
+            - name: Jwt__Secret
+              valueFrom:
+                secretKeyRef:
+                  name: jobpilot-secrets
+                  key: Jwt__Secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: identity-service
+  namespace: default
+spec:
+  ports:
+    - port: 8080
+  selector:
+    app: identity-service
+---
+# ── 2. PROFILE SERVICE ───────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: profile-service
+  template:
+    metadata:
+      labels:
+        app: profile-service
+    spec:
+      containers:
+        - name: profile-service
+          image: jobpilot-profile:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ConnectionStrings__ProfileConnection
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: profile-service
+  namespace: default
+spec:
+  ports:
+    - port: 8080
+  selector:
+    app: profile-service
+---
+# ── 3. JOB SEARCH SERVICE ────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: job-search-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: job-search-service
+  template:
+    metadata:
+      labels:
+        app: job-search-service
+    spec:
+      containers:
+        - name: job-search-service
+          image: jobpilot-jobsearch:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ConnectionStrings__JobConnection
+            - name: Redis__ConnectionString
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Redis__ConnectionString
+            - name: Gemini__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: jobpilot-secrets
+                  key: Gemini__ApiKey
+            - name: Tavily__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: jobpilot-secrets
+                  key: Tavily__ApiKey
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: job-search-service
+  namespace: default
+spec:
+  ports:
+    - port: 8080
+  selector:
+    app: job-search-service
+---
+# ── 4. RESUME SERVICE ────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resume-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: resume-service
+  template:
+    metadata:
+      labels:
+        app: resume-service
+    spec:
+      containers:
+        - name: resume-service
+          image: jobpilot-resume:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ConnectionStrings__ResumeConnection
+            - name: Gemini__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: jobpilot-secrets
+                  key: Gemini__ApiKey
+            - name: Services__ProfileService
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Services__ProfileService
+            - name: Services__JobSearchService
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Services__JobSearchService
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resume-service
+  namespace: default
+spec:
+  ports:
+    - port: 8080
+  selector:
+    app: resume-service
+---
+# ── 5. LATEX SERVICE ─────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: latex-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: latex-service
+  template:
+    metadata:
+      labels:
+        app: latex-service
+    spec:
+      containers:
+        - name: latex-service
+          image: jobpilot-latex:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ASPNETCORE_ENVIRONMENT
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: latex-service
+  namespace: default
+spec:
+  ports:
+    - port: 8080
+  selector:
+    app: latex-service
+---
+# ── 6. MCP SERVICE ───────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-service
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-service
+  template:
+    metadata:
+      labels:
+        app: mcp-service
+    spec:
+      containers:
+        - name: mcp-service
+          image: jobpilot-mcp:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: Gemini__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: jobpilot-secrets
+                  key: Gemini__ApiKey
+            - name: Services__IdentityService
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Services__IdentityService
+            - name: Services__ProfileService
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Services__ProfileService
+            - name: Services__JobSearchService
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Services__JobSearchService
+            - name: Services__ResumeService
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Services__ResumeService
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-service
+  namespace: default
+spec:
+  ports:
+    - port: 8080
+  selector:
+    app: mcp-service
+---
+# ── 7. AI ORCHESTRATOR ───────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-orchestrator
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-orchestrator
+  template:
+    metadata:
+      labels:
+        app: ai-orchestrator
+    spec:
+      containers:
+        - name: ai-orchestrator
+          image: jobpilot-orchestrator:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: ASPNETCORE_ENVIRONMENT
+            - name: Gemini__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: jobpilot-secrets
+                  key: Gemini__ApiKey
+            - name: Redis__ConnectionString
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Redis__ConnectionString
+            - name: Services__McpService
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Services__McpService
+            - name: Services__ProfileService
+              valueFrom:
+                configMapKeyRef:
+                  name: jobpilot-config
+                  key: Services__ProfileService
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-orchestrator
+  namespace: default
+spec:
+  ports:
+    - port: 8080
+  selector:
+    app: ai-orchestrator

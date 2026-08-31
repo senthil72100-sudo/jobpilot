@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jobpilot-config
+  namespace: default
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  Services__IdentityService: "http://identity-service:8080"
+  Services__ProfileService: "http://profile-service:8080"
+  Services__JobSearchService: "http://job-search-service:8080"
+  Services__ResumeService: "http://resume-service:8080"
+  Services__McpService: "http://mcp-service:8080"
+  ConnectionStrings__IdentityConnection: "Host=postgres:5432;Database=identity_db;Username=jobpilot;Password=jobpilot_dev_pass"
+  ConnectionStrings__ProfileConnection: "Host=postgres:5432;Database=profile_db;Username=jobpilot;Password=jobpilot_dev_pass"
+  ConnectionStrings__JobConnection: "Host=postgres:5432;Database=job_db;Username=jobpilot;Password=jobpilot_dev_pass"
+  ConnectionStrings__ResumeConnection: "Host=postgres:5432;Database=resume_db;Username=jobpilot;Password=jobpilot_dev_pass"
+  Redis__ConnectionString: "redis:6379,password=jobpilot_redis_pass"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: jobpilot-secrets
+  namespace: default
+type: Opaque
+stringData:
+  Gemini__ApiKey: "YOUR_GEMINI_API_KEY_HERE"
+  Tavily__ApiKey: "YOUR_TAVILY_API_KEY_HERE"
+  Jwt__Secret: "YOUR_JWT_SECRET_KEY_MUST_BE_LONG_HERE"
