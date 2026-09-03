@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProfileService.Api/ProfileService.Api.csproj" />
+    <Project Path="src/ProfileService.Application/ProfileService.Application.csproj" />
+    <Project Path="src/ProfileService.Domain/ProfileService.Domain.csproj" />
+    <Project Path="src/ProfileService.Infrastructure/ProfileService.Infrastructure.csproj" />
+  </Folder>
+</Solution>

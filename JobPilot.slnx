@@ -1,0 +1,65 @@
+<Solution>
+  <Folder Name="/backend/" />
+  <Folder Name="/backend/services/" />
+  <Folder Name="/backend/services/AiOrchestrator/" />
+  <Folder Name="/backend/services/AiOrchestrator/src/">
+    <Project Path="backend/services/AiOrchestrator/src/AiOrchestrator.Api/AiOrchestrator.Api.csproj" />
+    <Project Path="backend/services/AiOrchestrator/src/AiOrchestrator.Application/AiOrchestrator.Application.csproj" />
+    <Project Path="backend/services/AiOrchestrator/src/AiOrchestrator.Domain/AiOrchestrator.Domain.csproj" />
+    <Project Path="backend/services/AiOrchestrator/src/AiOrchestrator.Infrastructure/AiOrchestrator.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/services/ApiGateway/" />
+  <Folder Name="/backend/services/ApiGateway/src/">
+    <Project Path="backend/services/ApiGateway/src/ApiGateway/ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/backend/services/IdentityService/" />
+  <Folder Name="/backend/services/IdentityService/src/">
+    <Project Path="backend/services/IdentityService/src/IdentityService.Api/IdentityService.Api.csproj" />
+    <Project Path="backend/services/IdentityService/src/IdentityService.Application/IdentityService.Application.csproj" />
+    <Project Path="backend/services/IdentityService/src/IdentityService.Domain/IdentityService.Domain.csproj" />
+    <Project Path="backend/services/IdentityService/src/IdentityService.Infrastructure/IdentityService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/services/JobSearchService/" />
+  <Folder Name="/backend/services/JobSearchService/src/">
+    <Project Path="backend/services/JobSearchService/src/JobSearchService.Api/JobSearchService.Api.csproj" />
+    <Project Path="backend/services/JobSearchService/src/JobSearchService.Application/JobSearchService.Application.csproj" />
+    <Project Path="backend/services/JobSearchService/src/JobSearchService.Domain/JobSearchService.Domain.csproj" />
+    <Project Path="backend/services/JobSearchService/src/JobSearchService.Infrastructure/JobSearchService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/services/LatexService/" />
+  <Folder Name="/backend/services/LatexService/src/">
+    <Project Path="backend/services/LatexService/src/LatexService.Api/LatexService.Api.csproj" />
+    <Project Path="backend/services/LatexService/src/LatexService.Application/LatexService.Application.csproj" />
+    <Project Path="backend/services/LatexService/src/LatexService.Domain/LatexService.Domain.csproj" />
+    <Project Path="backend/services/LatexService/src/LatexService.Infrastructure/LatexService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/services/McpService/" />
+  <Folder Name="/backend/services/McpService/src/">
+    <Project Path="backend/services/McpService/src/McpService.Api/McpService.Api.csproj" />
+    <Project Path="backend/services/McpService/src/McpService.Application/McpService.Application.csproj" />
+    <Project Path="backend/services/McpService/src/McpService.Domain/McpService.Domain.csproj" />
+    <Project Path="backend/services/McpService/src/McpService.Infrastructure/McpService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/services/ProfileService/" />
+  <Folder Name="/backend/services/ProfileService/src/">
+    <Project Path="backend/services/ProfileService/src/ProfileService.Api/ProfileService.Api.csproj" />
+    <Project Path="backend/services/ProfileService/src/ProfileService.Application/ProfileService.Application.csproj" />
+    <Project Path="backend/services/ProfileService/src/ProfileService.Domain/ProfileService.Domain.csproj" />
+    <Project Path="backend/services/ProfileService/src/ProfileService.Infrastructure/ProfileService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/services/ResumeService/" />
+  <Folder Name="/backend/services/ResumeService/src/">
+    <Project Path="backend/services/ResumeService/src/ResumeService.Api/ResumeService.Api.csproj" />
+    <Project Path="backend/services/ResumeService/src/ResumeService.Application/ResumeService.Application.csproj" />
+    <Project Path="backend/services/ResumeService/src/ResumeService.Domain/ResumeService.Domain.csproj" />
+    <Project Path="backend/services/ResumeService/src/ResumeService.Infrastructure/ResumeService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/backend/shared/">
+    <Project Path="backend/shared/JobPilot.Contracts/JobPilot.Contracts.csproj" />
+    <Project Path="backend/shared/JobPilot.Shared/JobPilot.Shared.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/AiOrchestrator.Tests/AiOrchestrator.Tests.csproj" />
+  </Folder>
+</Solution>
+

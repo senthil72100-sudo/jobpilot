@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/McpService.Api/McpService.Api.csproj" />
+    <Project Path="src/McpService.Application/McpService.Application.csproj" />
+    <Project Path="src/McpService.Domain/McpService.Domain.csproj" />
+    <Project Path="src/McpService.Infrastructure/McpService.Infrastructure.csproj" />
+  </Folder>
+</Solution>

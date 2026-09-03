@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiOrchestrator.Api/AiOrchestrator.Api.csproj" />
+    <Project Path="src/AiOrchestrator.Application/AiOrchestrator.Application.csproj" />
+    <Project Path="src/AiOrchestrator.Domain/AiOrchestrator.Domain.csproj" />
+    <Project Path="src/AiOrchestrator.Infrastructure/AiOrchestrator.Infrastructure.csproj" />
+  </Folder>
+</Solution>

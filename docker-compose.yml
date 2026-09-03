@@ -1,0 +1,215 @@
+version: '3.9'
+
+services:
+  # ── Infrastructure ──────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: jobpilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jobpilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobpilot_dev_pass}
+      POSTGRES_DB: identity_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init.sql
+    ports:
+      - "5433:5432"
+    networks:
+      - jobpilot-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobpilot} -d identity_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: jobpilot-redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD:-jobpilot_redis_pass}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - jobpilot-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-jobpilot_redis_pass}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Backend Services ─────────────────────────────────────
+  identity-service:
+    build:
+      context: ./backend/services/IdentityService
+      dockerfile: Dockerfile
+    container_name: jobpilot-identity
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=identity_db;Username=${POSTGRES_USER:-jobpilot};Password=${POSTGRES_PASSWORD:-jobpilot_dev_pass}"
+      Jwt__Secret: ${JWT_SECRET}
+      Jwt__Issuer: ${JWT_ISSUER:-JobPilot}
+      Jwt__Audience: ${JWT_AUDIENCE:-JobPilot.App}
+      Jwt__ExpiryMinutes: ${JWT_EXPIRY_MINUTES:-60}
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD:-jobpilot_redis_pass}"
+    ports:
+      - "${IDENTITY_SERVICE_PORT:-5002}:8080"
+    networks:
+      - jobpilot-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  profile-service:
+    build:
+      context: ./backend/services/ProfileService
+      dockerfile: Dockerfile
+    container_name: jobpilot-profile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=profile_db;Username=${POSTGRES_USER:-jobpilot};Password=${POSTGRES_PASSWORD:-jobpilot_dev_pass}"
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD:-jobpilot_redis_pass}"
+    ports:
+      - "${PROFILE_SERVICE_PORT:-5003}:8080"
+    networks:
+      - jobpilot-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  job-search-service:
+    build:
+      context: ./backend/services/JobSearchService
+      dockerfile: Dockerfile
+    container_name: jobpilot-jobsearch
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=job_db;Username=${POSTGRES_USER:-jobpilot};Password=${POSTGRES_PASSWORD:-jobpilot_dev_pass}"
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD:-jobpilot_redis_pass}"
+      Tavily__ApiKey: ${TAVILY_API_KEY}
+      Gemini__ApiKey: ${GEMINI_API_KEY}
+    ports:
+      - "${JOB_SEARCH_SERVICE_PORT:-5004}:8080"
+    networks:
+      - jobpilot-net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mcp-service:
+    build:
+      context: ./backend/services/McpService
+      dockerfile: Dockerfile
+    container_name: jobpilot-mcp
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Services__IdentityService: "http://identity-service:8080"
+      Services__ProfileService: "http://profile-service:8080"
+      Services__JobSearchService: "http://job-search-service:8080"
+      Services__ResumeService: "http://resume-service:8080"
+      Services__LatexService: "http://latex-service:8080"
+      Gemini__ApiKey: ${GEMINI_API_KEY}
+      Gemini__Model: ${GEMINI_MODEL:-gemini-2.0-flash}
+    ports:
+      - "${MCP_SERVICE_PORT:-5010}:8080"
+    networks:
+      - jobpilot-net
+    depends_on:
+      - identity-service
+      - profile-service
+      - job-search-service
+      - resume-service
+      - latex-service
+
+  ai-orchestrator:
+    build:
+      context: ./backend/services/AiOrchestrator
+      dockerfile: Dockerfile
+    container_name: jobpilot-orchestrator
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Services__McpService: "http://mcp-service:8080"
+      Services__ProfileService: "http://profile-service:8080"
+      Gemini__ApiKey: ${GEMINI_API_KEY}
+      Gemini__Model: ${GEMINI_MODEL:-gemini-2.0-flash}
+      Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD:-jobpilot_redis_pass}"
+    ports:
+      - "${AI_ORCHESTRATOR_PORT:-5001}:8080"
+    networks:
+      - jobpilot-net
+    depends_on:
+      - mcp-service
+      - redis
+
+  api-gateway:
+    build:
+      context: ./backend/services/ApiGateway
+      dockerfile: Dockerfile
+    container_name: jobpilot-gateway
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Jwt__Secret: ${JWT_SECRET}
+      Jwt__Issuer: ${JWT_ISSUER:-JobPilot}
+      Jwt__Audience: ${JWT_AUDIENCE:-JobPilot.App}
+    ports:
+      - "${API_GATEWAY_PORT:-8080}:8080"
+    networks:
+      - jobpilot-net
+    depends_on:
+      - ai-orchestrator
+      - identity-service
+      - profile-service
+      - job-search-service
+      - resume-service
+      - latex-service
+
+  resume-service:
+    build:
+      context: .
+      dockerfile: backend/services/ResumeService/Dockerfile
+    container_name: jobpilot-resume
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=resume_db;Username=${POSTGRES_USER:-jobpilot};Password=${POSTGRES_PASSWORD:-jobpilot_dev_pass}
+      Gemini__ApiKey: ${GEMINI_API_KEY}
+      Gemini__Model: ${GEMINI_MODEL:-gemini-2.0-flash}
+      Services__ProfileService: http://profile-service:8080
+      Services__JobSearchService: http://job-search-service:8080
+    ports:
+      - "${RESUME_SERVICE_PORT:-5005}:8080"
+    networks:
+      - jobpilot-net
+    depends_on:
+      - postgres
+
+  latex-service:
+    build:
+      context: .
+      dockerfile: backend/services/LatexService/Dockerfile
+    container_name: jobpilot-latex
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "${LATEX_SERVICE_PORT:-5006}:8080"
+    networks:
+      - jobpilot-net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  jobpilot-net:
+    driver: bridge

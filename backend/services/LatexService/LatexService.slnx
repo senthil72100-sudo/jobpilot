@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LatexService.Api/LatexService.Api.csproj" />
+    <Project Path="src/LatexService.Application/LatexService.Application.csproj" />
+    <Project Path="src/LatexService.Domain/LatexService.Domain.csproj" />
+    <Project Path="src/LatexService.Infrastructure/LatexService.Infrastructure.csproj" />
+  </Folder>
+</Solution>

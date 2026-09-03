@@ -1,0 +1,106 @@
+{
+  "ReverseProxy": {
+    "Routes": {
+      "identity-route": {
+        "ClusterId": "identity-cluster",
+        "CorsPolicy": "default",
+        "Match": {
+          "Path": "/api/v1/auth/{**catch-all}"
+        }
+      },
+      "profile-route": {
+        "ClusterId": "profile-cluster",
+        "CorsPolicy": "default",
+        "Match": {
+          "Path": "/api/v1/profile/{**catch-all}"
+        }
+      },
+      "jobs-route": {
+        "ClusterId": "jobs-cluster",
+        "CorsPolicy": "default",
+        "Match": {
+          "Path": "/api/v1/jobs/{**catch-all}"
+        }
+      },
+      "chat-route": {
+        "ClusterId": "orchestrator-cluster",
+        "CorsPolicy": "default",
+        "Match": {
+          "Path": "/api/v1/chat/{**catch-all}"
+        }
+      },
+      "mcp-route": {
+        "ClusterId": "mcp-cluster",
+        "CorsPolicy": "default",
+        "Match": {
+          "Path": "/api/v1/mcp/{**catch-all}"
+        }
+      },
+      "resumes-route": {
+        "ClusterId": "resumes-cluster",
+        "CorsPolicy": "default",
+        "Match": {
+          "Path": "/api/v1/resumes/{**catch-all}"
+        }
+      },
+      "latex-route": {
+        "ClusterId": "latex-cluster",
+        "CorsPolicy": "default",
+        "Match": {
+          "Path": "/api/v1/latex/{**catch-all}"
+        }
+      }
+    },
+    "Clusters": {
+      "identity-cluster": {
+        "Destinations": {
+          "destination1": {
+            "Address": "http://identity-service:8080"
+          }
+        }
+      },
+      "profile-cluster": {
+        "Destinations": {
+          "destination1": {
+            "Address": "http://profile-service:8080"
+          }
+        }
+      },
+      "jobs-cluster": {
+        "Destinations": {
+          "destination1": {
+            "Address": "http://job-search-service:8080"
+          }
+        }
+      },
+      "orchestrator-cluster": {
+        "Destinations": {
+          "destination1": {
+            "Address": "http://ai-orchestrator:8080"
+          }
+        }
+      },
+      "mcp-cluster": {
+        "Destinations": {
+          "destination1": {
+            "Address": "http://mcp-service:8080"
+          }
+        }
+      },
+      "resumes-cluster": {
+        "Destinations": {
+          "destination1": {
+            "Address": "http://resume-service:8080"
+          }
+        }
+      },
+      "latex-cluster": {
+        "Destinations": {
+          "destination1": {
+            "Address": "http://latex-service:8080"
+          }
+        }
+      }
+    }
+  }
+}
